@@ -2331,8 +2331,20 @@
         "recordedAt": "2026-12-03",
         "note": "",
         "createdAt": "2026-12-03T02:04:55.935Z"
+      },
+      {
+        "id": "g-mx6wxaqt-awm0",
+        "eventId": "teacher-martial-tornado-kick",
+        "gender": "female",
+        "name": "汪琳",
+        "classNo": 0,
+        "isTeacher": true,
+        "value": 360,
+        "recordedAt": "2026-12-03",
+        "note": "",
+        "createdAt": "2026-12-03T02:05:25.541Z"
       }
     ]
   },
-  "updatedAt": "2026-12-03T02:05:04.307Z"
+  "updatedAt": "2026-12-03T02:05:27.673Z"
 }
