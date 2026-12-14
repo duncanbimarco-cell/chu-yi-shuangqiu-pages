@@ -1270,9 +1270,9 @@
       "b": 12,
       "venue": "5/1号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 14,
+      "scoreB": 5,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2346,5 +2346,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-14T00:48:25.253Z"
+  "updatedAt": "2026-12-14T00:48:43.684Z"
 }
