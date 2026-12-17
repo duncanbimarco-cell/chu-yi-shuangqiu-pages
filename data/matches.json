@@ -1592,9 +1592,9 @@
       "b": 15,
       "venue": "4/8号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 0,
+      "scoreB": 7,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2346,5 +2346,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-17T01:29:44.726Z"
+  "updatedAt": "2026-12-17T01:30:12.456Z"
 }
