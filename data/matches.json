@@ -1569,9 +1569,9 @@
       "b": 9,
       "venue": "3/7号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 3,
+      "scoreB": 0,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2346,5 +2346,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-17T01:29:21.793Z"
+  "updatedAt": "2026-12-17T01:29:38.944Z"
 }
