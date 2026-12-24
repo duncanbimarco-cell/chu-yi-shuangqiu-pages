@@ -2355,20 +2355,8 @@
         "recordedAt": "2026-12-24",
         "note": "足球场",
         "createdAt": "2026-12-24T06:23:24.087Z"
-      },
-      {
-        "id": "g-my16dz9e-i0f8",
-        "eventId": "football-juggle-60",
-        "gender": "male",
-        "name": "朱美骘",
-        "classNo": 10,
-        "isTeacher": false,
-        "value": 146,
-        "recordedAt": "2026-12-24",
-        "note": "足球场",
-        "createdAt": "2026-12-24T06:23:25.634Z"
       }
     ]
   },
-  "updatedAt": "2026-12-24T06:23:43.449Z"
+  "updatedAt": "2026-12-24T06:25:23.459Z"
 }
