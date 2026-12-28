@@ -33,7 +33,7 @@ function section(start, end) {
   vm.runInContext(source.slice(begin, finish), box);
 }
 section('  var esc =', '  /* ---------- 提示');
-section('  function guinnessConfig()', '  function matchdayHTML()');
+section('  function guinnessConfig()', '  function matchdayHTML(');
 section('  function recordPanelHTML(', '  function recordEventHTML(');
 section('  function syncGuinnessRecordForm()', '  function deleteGuinnessRecord(');
 

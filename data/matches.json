@@ -20,12 +20,17 @@
     {
       "round": 4,
       "date": "2026-12-09",
-      "label": "第4轮"
+      "label": "篮球第4轮"
     },
     {
       "round": 5,
       "date": "2026-12-16",
       "label": "第5轮"
+    },
+    {
+      "round": 6,
+      "date": "2026-12-30",
+      "label": "足球第4轮补赛 · 篮球第6轮"
     }
   ],
   "sessions": [
@@ -1149,12 +1154,13 @@
     {
       "id": "r4s1-F1",
       "round": 4,
+      "matchdayRound": 6,
       "session": 1,
       "sport": "football",
       "a": 1,
       "b": 9,
-      "venue": "4/8号场地",
-      "date": "",
+      "venue": "足球4号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1172,12 +1178,13 @@
     {
       "id": "r4s1-F2",
       "round": 4,
+      "matchdayRound": 6,
       "session": 1,
       "sport": "football",
       "a": 3,
       "b": 11,
-      "venue": "1/5号场地",
-      "date": "",
+      "venue": "足球1号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1195,12 +1202,13 @@
     {
       "id": "r4s1-F3",
       "round": 4,
+      "matchdayRound": 6,
       "session": 1,
       "sport": "football",
       "a": 5,
       "b": 13,
-      "venue": "2/6号场地",
-      "date": "",
+      "venue": "足球2号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1218,12 +1226,13 @@
     {
       "id": "r4s1-F4",
       "round": 4,
+      "matchdayRound": 6,
       "session": 1,
       "sport": "football",
       "a": 7,
       "b": 15,
-      "venue": "3/7号场地",
-      "date": "",
+      "venue": "足球3号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1425,12 +1434,13 @@
     {
       "id": "r4s2-F1",
       "round": 4,
+      "matchdayRound": 6,
       "session": 2,
       "sport": "football",
       "a": 2,
       "b": 10,
-      "venue": "4/8号场地",
-      "date": "",
+      "venue": "足球4号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1448,12 +1458,13 @@
     {
       "id": "r4s2-F2",
       "round": 4,
+      "matchdayRound": 6,
       "session": 2,
       "sport": "football",
       "a": 4,
       "b": 12,
-      "venue": "1/5号场地",
-      "date": "",
+      "venue": "足球1号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1471,12 +1482,13 @@
     {
       "id": "r4s2-F3",
       "round": 4,
+      "matchdayRound": 6,
       "session": 2,
       "sport": "football",
       "a": 6,
       "b": 14,
-      "venue": "2/6号场地",
-      "date": "",
+      "venue": "足球2号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1494,12 +1506,13 @@
     {
       "id": "r4s2-F4",
       "round": 4,
+      "matchdayRound": 6,
       "session": 2,
       "sport": "football",
       "a": 8,
       "b": 16,
-      "venue": "3/7号场地",
-      "date": "",
+      "venue": "足球3号场地",
+      "date": "2026-12-30",
       "scoreA": null,
       "scoreB": null,
       "status": "pending",
@@ -1871,6 +1884,190 @@
       "scoreA": 1,
       "scoreB": 1,
       "status": "finished",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s1-B1",
+      "round": 6,
+      "session": 1,
+      "sport": "basketball",
+      "a": 4,
+      "b": 6,
+      "venue": "篮球1号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s1-B2",
+      "round": 6,
+      "session": 1,
+      "sport": "basketball",
+      "a": 8,
+      "b": 10,
+      "venue": "篮球2号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s1-B3",
+      "round": 6,
+      "session": 1,
+      "sport": "basketball",
+      "a": 12,
+      "b": 14,
+      "venue": "篮球3号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s1-B4",
+      "round": 6,
+      "session": 1,
+      "sport": "basketball",
+      "a": 2,
+      "b": 16,
+      "venue": "篮球4号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s2-B1",
+      "round": 6,
+      "session": 2,
+      "sport": "basketball",
+      "a": 3,
+      "b": 5,
+      "venue": "篮球1号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s2-B2",
+      "round": 6,
+      "session": 2,
+      "sport": "basketball",
+      "a": 7,
+      "b": 9,
+      "venue": "篮球2号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s2-B3",
+      "round": 6,
+      "session": 2,
+      "sport": "basketball",
+      "a": 11,
+      "b": 13,
+      "venue": "篮球3号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
+      "attA": {
+        "count": null,
+        "names": ""
+      },
+      "attB": {
+        "count": null,
+        "names": ""
+      },
+      "photos": [],
+      "note": ""
+    },
+    {
+      "id": "r6s2-B4",
+      "round": 6,
+      "session": 2,
+      "sport": "basketball",
+      "a": 1,
+      "b": 15,
+      "venue": "篮球4号场地",
+      "date": "",
+      "scoreA": null,
+      "scoreB": null,
+      "status": "pending",
       "attA": {
         "count": null,
         "names": ""
@@ -2358,5 +2555,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-24T06:25:23.459Z"
+  "updatedAt": "2026-12-28T11:59:59Z"
 }

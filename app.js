@@ -13,7 +13,7 @@
   var USE_CB = CFG.backend === 'cloudbase' && !!CFG.envId;
   var CACHE_KEY = 'bl_cache_' + (OWNER || 'x') + '_' + (REPO || 'x');
   // 缓存格式升级：旧版缓存里可能存着脱敏姓名/旧比分，换版本后一律丢弃重新拉取。
-  var CACHE_VERSION = '20261119f';
+  var CACHE_VERSION = '20261230-matchday';
   function saveCache(d) {
     try { if (d && d.matches) localStorage.setItem(CACHE_KEY, JSON.stringify({ v: CACHE_VERSION, data: d })); }
     catch (e) { }
@@ -335,7 +335,11 @@
      不能存进仓库，否则所有设备打开都显示"待同步"） */
   function cleanForSave() {
     var copy = JSON.parse(JSON.stringify(DATA));
-    (copy.matches || []).forEach(function (m) { delete m._local; });
+    (copy.matches || []).forEach(function (m) {
+      delete m._local;
+      // 给旧客户端保留单场日期，改比赛日时补赛日期也随之更新。
+      if (m.matchdayRound) m.date = matchDate(m);
+    });
     return copy;
   }
 
@@ -494,6 +498,18 @@
     var list = (DATA.rounds || []).filter(function (x) { return x.round === r; });
     return list[0] || { round: r, date: '', label: '第' + r + '轮' };
   }
+  // 补赛仍属于原项目轮次，只按实际比赛日排课。比分、考勤继续使用原场次 ID。
+  function matchdayNumber(m) { return m.matchdayRound || m.round; }
+  function matchDate(m) {
+    return m.matchdayRound ? roundMeta(m.matchdayRound).date : (m.date || roundMeta(m.round).date);
+  }
+  function fixtureLabel(m) {
+    return sportName(m.sport) + '第' + m.round + '轮' + (m.matchdayRound ? '补赛' : '');
+  }
+  function fixtureOrder(a, b) {
+    return matchdayNumber(a) - matchdayNumber(b) || (a.session || 1) - (b.session || 1) ||
+      a.round - b.round || (a.matchdayRound ? a.venue.localeCompare(b.venue, 'zh-CN', { numeric: true }) : 0);
+  }
   function sessionMeta(s) {
     var list = (DATA.sessions || []).filter(function (x) { return x.session === s; });
     return list[0] || { session: s, label: s === 1 ? '第一节' : '第二节', desc: '' };
@@ -511,26 +527,31 @@
   }
   function matchesForClass(cls) {
     return (DATA.matches || []).filter(function (m) { return m.a === cls || m.b === cls; })
-      .sort(function (a, b) { return a.round - b.round || (a.session || 1) - (b.session || 1); });
+      .sort(fixtureOrder);
   }
-  function nextRoundInfo() {
+  function scheduleDays() {
     var byRound = {};
-    (DATA.matches || []).forEach(function (m) {
-      byRound[m.round] = byRound[m.round] || [];
-      byRound[m.round].push(m);
+    (DATA.matches || []).slice().sort(fixtureOrder).forEach(function (m) {
+      if (SPORT_FILTER !== 'all' && m.sport !== SPORT_FILTER) return;
+      if (CLASS_FILTER && m.a !== CLASS_FILTER && m.b !== CLASS_FILTER) return;
+      var r = matchdayNumber(m);
+      if (!byRound[r]) byRound[r] = { round: r, meta: roundMeta(r), games: [], finished: 0 };
+      var day = byRound[r];
+      day.games.push(m);
+      if (m.status === 'finished') day.finished++;
     });
-    var rounds = Object.keys(byRound).map(Number).sort(function (a, b) { return a - b; });
-    if (!rounds.length) return null;
-    var r = rounds.filter(function (n) {
-      return byRound[n].some(function (m) { return m.status !== 'finished'; });
-    })[0] || rounds[rounds.length - 1];
-    var list = byRound[r];
-    return {
-      round: r,
-      meta: roundMeta(r),
-      total: list.length,
-      finished: list.filter(function (m) { return m.status === 'finished'; }).length
-    };
+    var days = Object.keys(byRound).map(function (r) {
+      var day = byRound[r], first = day.games[0];
+      day.total = day.games.length;
+      day.singleSport = day.games.every(function (m) { return m.sport === first.sport; });
+      day.label = day.singleSport ? fixtureLabel(first) : day.meta.label;
+      day.hasMakeup = day.games.some(function (m) { return m.matchdayRound; });
+      return day;
+    });
+    // 待赛日优先；同类比赛日仍按原顺序排列。
+    return days.sort(function (a, b) {
+      return Number(a.finished === a.total) - Number(b.finished === b.total) || a.round - b.round;
+    });
   }
   function publicShareURL() {
     var url = new URL(location.href);
@@ -726,18 +747,20 @@
     return new Date(date.getTime() - offset).toISOString().slice(0, 10);
   }
 
-  function matchdayHTML() {
-    var next = nextRoundInfo();
+  function matchdayHTML(next) {
     if (!next) return '';
     var meta = next.meta || {};
-    var dateLabel = meta.date ? shortDate(meta.date) + ' · ' + weekdayOf(meta.date) : '日期待定';
-    var sessionOne = sessionMeta(1);
-    return '<section class="matchday-card" aria-label="下一比赛日">' +
-      '<div class="matchday-date"><span>下一比赛日</span><strong>' + esc(dateLabel) + '</strong></div>' +
-      '<div class="matchday-copy"><span class="matchday-kicker">ROUND ' + String(next.round).padStart(2, '0') + '</span>' +
-      '<h3>' + esc(meta.label || ('第' + next.round + '轮')) + ' · ' + next.finished + '/' + next.total + ' 场已结束</h3>' +
-      '<p>' + esc(sessionOne.desc || '两节比赛，足球和篮球轮换进行') + '</p></div>' +
-      '<button class="round-jump" data-jump-round="' + next.round + '">查看<br>本轮</button>' +
+    var title = next.finished === next.total ? '最近比赛日' : '下一比赛日';
+    var first = next.games.find(function (m) { return m.status !== 'finished'; }) || next.games[0];
+    var detail = CLASS_FILTER ? sessionMeta(first.session).label + ' · ' + first.venue + ' · 对阵' +
+      teamName(first.a === CLASS_FILTER ? first.b : first.a) :
+      (next.singleSport ? '按节次查看对阵和场地' : '第一节：单数班足球，双数班篮球');
+    return '<section class="matchday-card" aria-label="' + title + '">' +
+      '<div class="matchday-date"><span>' + title + '</span><strong>' + esc(shortDate(meta.date)) + '</strong></div>' +
+      '<div class="matchday-copy"><span class="matchday-kicker">' + (meta.date ? weekdayOf(meta.date) + ' · ' : '') +
+      next.finished + ' / ' + next.total + ' 场已结束</span>' +
+      '<h3>' + esc(next.label) + '</h3><p>' + esc(detail) + '</p></div>' +
+      '<button class="round-jump" data-jump-round="' + next.round + '">查看<br>对阵</button>' +
       '</section>';
   }
 
@@ -745,11 +768,14 @@
     var classes = classNumbers();
     var focusMatches = CLASS_FILTER ? matchesForClass(CLASS_FILTER) : [];
     var finished = focusMatches.filter(function (m) { return m.status === 'finished'; }).length;
-    var next = focusMatches.filter(function (m) { return m.status !== 'finished'; })[0];
+    var next = focusMatches.find(function (m) {
+      return m.status !== 'finished' && (SPORT_FILTER === 'all' || m.sport === SPORT_FILTER);
+    });
     var title = CLASS_FILTER ? teamName(CLASS_FILTER) + '专属赛程' : '查找本班赛程';
     var detail = CLASS_FILTER
       ? '共 ' + focusMatches.length + ' 场 · 已结束 ' + finished + ' 场' +
-        (next ? ' · 下一场：第' + next.round + '轮' + sessionMeta(next.session || 1).label + ' ' + sportName(next.sport) : ' · 全部比赛已结束')
+        (next ? ' · 下一场：' + fixtureLabel(next) + ' ' + sessionMeta(next.session || 1).label :
+          (SPORT_FILTER === 'all' ? ' · 全部比赛已结束' : ' · ' + sportName(SPORT_FILTER) + '比赛已结束'))
       : '选择班级后，只看本班比赛；分享链接也会自动锁定这个班级。';
     var options = '<option value="0">查看全部班级</option>' + classes.map(function (n) {
       return '<option value="' + n + '"' + (CLASS_FILTER === n ? ' selected' : '') + '>' + teamName(n) + '</option>';
@@ -800,17 +826,27 @@
   }
 
   /* ---------- 渲染：赛程 ---------- */
+  // 同一天补赛和新一轮并行，按场地并排展示，点击仍打开原场次的详情和录入。
+  function parallelFixturesHTML(games) {
+    return '<div class="court-grid">' + ['football', 'basketball'].map(function (sport) {
+      var matches = games.filter(function (m) { return m.sport === sport; });
+      if (!matches.length) return '';
+      return '<div class="card court-list"><h3 class="tag ' + sport + '">' + esc(fixtureLabel(matches[0])) + '</h3>' +
+        matches.map(function (m) {
+          var done = m.status === 'finished' && m.scoreA != null && m.scoreB != null;
+          var score = done ? m.scoreA + ' : ' + m.scoreB : 'VS';
+          return '<button class="match match-' + sport + '" data-id="' + esc(m.id) + '">' +
+            '<span class="court-name">' + esc(m.venue) + (m._local ? ' · 待同步' : '') + '</span>' +
+            '<span class="court-pair"><b>' + teamName(m.a) + '</b><span class="' + (done ? 'scored' : '') +
+            '">' + esc(score) + '</span><b>' + teamName(m.b) + '</b></span></button>';
+        }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
   function scheduleHTML() {
-    var rounds = {};
-    (DATA.matches || []).forEach(function (m) {
-      if (SPORT_FILTER !== 'all' && m.sport !== SPORT_FILTER) return;
-      if (CLASS_FILTER && m.a !== CLASS_FILTER && m.b !== CLASS_FILTER) return;
-      rounds[m.round] = rounds[m.round] || {};
-      var s = m.session || 1;
-      (rounds[m.round][s] = rounds[m.round][s] || []).push(m);
-    });
-    var keys = Object.keys(rounds).map(Number).sort(function (a, b) { return a - b; });
-    if (!keys.length) return '<div class="card"><div class="empty">暂无赛程</div></div>';
+    var days = scheduleDays();
+    if (!days.length) return '<div class="card"><div class="empty">暂无赛程</div></div>';
+    var nextDay = days[0].finished < days[0].total ? days[0] : days[days.length - 1];
 
     var stats = leagueStats();
     var brand = CFG.brand || {};
@@ -824,14 +860,14 @@
         '<div><strong>' + focusMatches.filter(function (m) { return m.sport === 'basketball'; }).length + '</strong><span>篮球场次</span></div>'
       : '<div><strong>' + stats.teams + '</strong><span>参赛班级</span></div>' +
         '<div><strong>' + stats.matches + '</strong><span>全部对阵</span></div>' +
-        '<div><strong>' + stats.rounds + '</strong><span>比赛轮次</span></div>';
+        '<div><strong>' + stats.rounds + '</strong><span>比赛日</span></div>';
     var html = '<section class="league-hero">' +
       '<div class="hero-copy"><span class="hero-kicker">' + esc(brand.heroKicker || '2026 · CLASS LEAGUE') + '</span>' +
       '<h2>' + esc(heroTitle) + ' <em>' + esc(heroAccent) + '</em></h2>' +
       '<p>' + esc(brand.motto || '16 个班 · 足球与篮球 · 一起为班级而战') + '</p></div>' +
       '<div class="hero-balls" aria-hidden="true"><span>⚽</span><span>🏀</span></div>' +
       '<div class="hero-stats">' + heroStats + '</div></section>' +
-      matchdayHTML() +
+      matchdayHTML(nextDay) +
       classFocusHTML() +
       '<div class="schedule-status"><span class="pulse-dot"></span>' +
       (CLASS_FILTER ? esc(teamName(CLASS_FILTER)) + '进度 <strong>' + focusFinished + ' / ' + focusMatches.length + '</strong> 场已结束'
@@ -842,23 +878,28 @@
       '<button data-sport="basketball" class="' + (SPORT_FILTER === 'basketball' ? 'on' : '') + '">🏀 篮球</button>' +
       '</div>';
 
-    keys.forEach(function (r) {
-      var meta = roundMeta(r);
+    days.forEach(function (day) {
+      var r = day.round, meta = day.meta;
       var thisWeek = isThisWeek(meta.date);
       var photos = (DATA.schedulePhotos || []).filter(function (p) { return p.round === r; });
       html += '<div class="round-block" id="round-' + r + '">';
-      html += '<div class="round-title"><span class="round-index">' + String(r).padStart(2, '0') + '</span><span class="dot"></span><span class="round-name">' + esc(meta.label || ('第' + r + '轮')) + '</span>' +
-        (meta.date ? ' · ' + esc(meta.date) + ' ' + weekdayOf(meta.date) : '') +
+      html += '<div class="round-title day-heading"><span class="dot"></span><span class="round-name">' + esc(day.label) + '</span>' +
+        (meta.date ? '<span class="day-date">' + esc(meta.date) + ' ' + weekdayOf(meta.date) + '</span>' : '') +
         (thisWeek ? '<span class="week badge done">本周</span>' : '') + '</div>';
       photos.forEach(function (p) {
         html += '<div class="card"><img class="schedule-photo" src="' + esc(p.url) + '" alt="第' + r + '轮赛程图"></div>';
       });
       [1, 2].forEach(function (s) {
-        var list = rounds[r][s];
-        if (!list || !list.length) return;
+        var list = day.games.filter(function (m) { return (m.session || 1) === s; });
+        if (!list.length) return;
         var sm = sessionMeta(s);
         html += '<div class="round-title session-title session-' + s + '"><span class="dot"></span>' +
-          esc(sm.label) + '<span class="week">' + esc(sm.desc) + '</span></div>';
+          esc(sm.label) + '<span class="week">' + esc(list.every(function (m) { return m.sport === list[0].sport; }) ?
+            fixtureLabel(list[0]) : sm.desc) + '</span></div>';
+        if (day.hasMakeup && !day.singleSport && !CLASS_FILTER) {
+          html += parallelFixturesHTML(list);
+          return;
+        }
         html += '<div class="card">';
         list.forEach(function (m) { html += matchRowHTML(m); });
         html += '</div>';
@@ -877,7 +918,8 @@
     var aWin = done && m.scoreA > m.scoreB, bWin = done && m.scoreB > m.scoreA;
     var meta = [];
     if (m.venue) meta.push('📍' + esc(m.venue));
-    if (m.date) meta.push('🕒' + esc(m.date));
+    if (m.matchdayRound) meta.push('第' + esc(m.round) + '轮补赛');
+    else if (m.date) meta.push('🕒' + esc(m.date));
     if (m.photos && m.photos.length) meta.push('📷' + m.photos.length);
     if (m.attA && m.attA.count) meta.push('👥' + m.attA.count + '+' + (m.attB && m.attB.count ? m.attB.count : 0));
     return '<div class="match match-' + m.sport + '" data-id="' + esc(m.id) + '">' +
@@ -974,7 +1016,7 @@
       html += '<div class="card"><div class="card-hd"><h2>明细</h2><span class="sub">点击可修改</span></div>';
       list.forEach(function (m) {
         html += '<div class="att-item" data-id="' + esc(m.id) + '">' +
-          '<div class="t">' + sportName(m.sport) + ' 第' + m.round + '轮' + sessionMeta(m.session || 1).label + ' · ' + teamName(m.a) + ' vs ' + teamName(m.b) + '</div>' +
+          '<div class="t">' + esc(fixtureLabel(m)) + ' ' + sessionMeta(m.session || 1).label + ' · ' + teamName(m.a) + ' vs ' + teamName(m.b) + '</div>' +
           '<div class="d">' + teamName(m.a) + '：' + (m.attA.count || 0) + '人' + (m.attA.names ? '（' + esc(m.attA.names) + '）' : '') +
           ' ｜ ' + teamName(m.b) + '：' + (m.attB.count || 0) + '人' + (m.attB.names ? '（' + esc(m.attB.names) + '）' : '') + '</div>' +
           '</div>';
@@ -1123,12 +1165,18 @@
     }
 
     var pendings = (DATA.matches || []).filter(function (m) { return m.status !== 'finished'; });
-    var thisWeek = (DATA.matches || []).filter(function (m) { return isThisWeek(m.date || roundMeta(m.round).date); });
+    var thisWeek = (DATA.matches || []).filter(function (m) { return isThisWeek(matchDate(m)); }).sort(fixtureOrder);
 
     var html = '<div class="card"><div class="card-hd"><h2>快速录入</h2><span class="sub">点比赛即填</span></div>';
     if (thisWeek.length) {
       html += '<div class="round-title" style="padding:8px 14px 4px"><span class="dot"></span>本周场次</div>';
-      thisWeek.forEach(function (m) { html += matchRowHTML(m); });
+      thisWeek.forEach(function (m, i) {
+        var prev = thisWeek[i - 1];
+        if (!prev || prev.session !== m.session || prev.sport !== m.sport || prev.round !== m.round) {
+          html += '<div class="quick-session">' + esc(sessionMeta(m.session || 1).label + ' · ' + fixtureLabel(m)) + '</div>';
+        }
+        html += matchRowHTML(m);
+      });
     }
     var rest = pendings.filter(function (m) { return thisWeek.indexOf(m) < 0; });
     if (rest.length) {
@@ -1177,7 +1225,7 @@
 
     html += '<div class="card"><div class="card-hd"><h2>拍照上传赛程表</h2><span class="sub">每周一张</span></div><div class="sheet-body">' +
       '<div class="row2"><div class="field"><label>属于第几轮</label><select id="schedRound">' +
-      [1, 2, 3, 4, 5].map(function (i) { return '<option value="' + i + '">第' + i + '轮</option>'; }).join('') +
+      rounds.map(function (r) { return '<option value="' + esc(r.round) + '">' + esc(r.label || ('第' + r.round + '轮')) + '</option>'; }).join('') +
       '</select></div></div>' +
       '<input type="file" id="schedPhoto" accept="image/*" capture="environment" hidden>' +
       '<button class="btn ghost" id="schedPhotoBtn">📷 拍照 / 选择赛程图</button>' +
@@ -1211,12 +1259,12 @@
     var m = (DATA.matches || []).filter(function (x) { return x.id === id; })[0];
     if (!m) return;
     var done = m.status === 'finished' && m.scoreA != null;
-    var html = '<div class="sheet-hd"><h3>' + sportName(m.sport) + ' 第' + m.round + '轮' +
+    var html = '<div class="sheet-hd"><h3>' + esc(fixtureLabel(m)) + ' ' +
       sessionMeta(m.session || 1).label + ' · ' + teamName(m.a) + ' vs ' + teamName(m.b) + '</h3>' +
       '<button class="close" data-close>×</button></div><div class="sheet-body">';
 
     html += '<div class="hint" style="margin-bottom:10px">📍 ' + esc(m.venue || '未指定场地') +
-      (m.date ? '　🕒 ' + esc(m.date) : '') + '　ID ' + esc(m.id) + '</div>';
+      (matchDate(m) ? '　🕒 ' + esc(matchDate(m)) : '') + '　ID ' + esc(m.id) + '</div>';
 
     if (isAdmin && !token) {
       html += '<div class="warn">还没填 GitHub Token，现在保存不了。回到「录入」页把 Token 粘贴进去即可。</div><div style="height:10px"></div>';
