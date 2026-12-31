@@ -1904,9 +1904,9 @@
       "b": 6,
       "venue": "篮球1号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 13,
+      "scoreB": 20,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1927,9 +1927,9 @@
       "b": 10,
       "venue": "篮球2号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 10,
+      "scoreB": 3,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1950,9 +1950,9 @@
       "b": 14,
       "venue": "篮球3号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 3,
+      "scoreB": 7,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1973,9 +1973,9 @@
       "b": 16,
       "venue": "篮球4号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 15,
+      "scoreB": 11,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1996,9 +1996,9 @@
       "b": 5,
       "venue": "篮球1号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 6,
+      "scoreB": 7,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2019,9 +2019,9 @@
       "b": 9,
       "venue": "篮球2号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 7,
+      "scoreB": 4,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2042,9 +2042,9 @@
       "b": 13,
       "venue": "篮球3号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 13,
+      "scoreB": 6,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2065,9 +2065,9 @@
       "b": 15,
       "venue": "篮球4号场地",
       "date": "",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 11,
+      "scoreB": 8,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2555,5 +2555,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-28T11:59:59Z"
+  "updatedAt": "2026-12-31T01:04:19Z"
 }
