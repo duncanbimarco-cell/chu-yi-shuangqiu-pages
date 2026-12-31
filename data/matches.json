@@ -1158,12 +1158,12 @@
       "session": 1,
       "sport": "football",
       "a": 1,
-      "b": 9,
+      "b": 15,
       "venue": "足球4号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 0,
+      "scoreB": 3,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1182,12 +1182,12 @@
       "session": 1,
       "sport": "football",
       "a": 3,
-      "b": 11,
+      "b": 5,
       "venue": "足球1号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 7,
+      "scoreB": 3,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1205,13 +1205,13 @@
       "matchdayRound": 6,
       "session": 1,
       "sport": "football",
-      "a": 5,
-      "b": 13,
+      "a": 7,
+      "b": 9,
       "venue": "足球2号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 5,
+      "scoreB": 1,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1229,13 +1229,13 @@
       "matchdayRound": 6,
       "session": 1,
       "sport": "football",
-      "a": 7,
-      "b": 15,
+      "a": 11,
+      "b": 13,
       "venue": "足球3号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 0,
+      "scoreB": 5,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1438,12 +1438,12 @@
       "session": 2,
       "sport": "football",
       "a": 2,
-      "b": 10,
+      "b": 16,
       "venue": "足球4号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 0,
+      "scoreB": 2,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1462,12 +1462,12 @@
       "session": 2,
       "sport": "football",
       "a": 4,
-      "b": 12,
+      "b": 6,
       "venue": "足球1号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 1,
+      "scoreB": 6,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1485,13 +1485,13 @@
       "matchdayRound": 6,
       "session": 2,
       "sport": "football",
-      "a": 6,
-      "b": 14,
+      "a": 8,
+      "b": 10,
       "venue": "足球2号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 3,
+      "scoreB": 11,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -1509,13 +1509,13 @@
       "matchdayRound": 6,
       "session": 2,
       "sport": "football",
-      "a": 8,
-      "b": 16,
+      "a": 12,
+      "b": 14,
       "venue": "足球3号场地",
       "date": "2026-12-30",
-      "scoreA": null,
-      "scoreB": null,
-      "status": "pending",
+      "scoreA": 1,
+      "scoreB": 1,
+      "status": "finished",
       "attA": {
         "count": null,
         "names": ""
@@ -2555,5 +2555,5 @@
       }
     ]
   },
-  "updatedAt": "2026-12-31T01:04:19Z"
+  "updatedAt": "2026-12-31T10:51:55Z"
 }
